@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /entregador
+Disallow: /minha-conta
+Disallow: /checkout
+Disallow: /carrinho
+
+Sitemap: https://www.viamordoces.com.br/sitemap.xml

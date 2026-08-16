@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Vi amor doces — design tokens
+   Paleta oficial da marca. Não usar cores fora destes tokens.
+   ========================================================================== */
+@theme {
+  /* Marca */
+  --color-rosa-50: #fff5f8;
+  --color-rosa-100: #ffe9f0;
+  --color-rosa-200: #f8c8d7; /* Rosa claro oficial */
+  --color-rosa-300: #f4a7c0;
+  --color-rosa-400: #ef6f96;
+  --color-rosa-500: #e91e63; /* Rosa intenso oficial */
+  --color-rosa-600: #cc1454;
+  --color-rosa-700: #a70f44;
+
+  --color-creme-50: #fffcfa;
+  --color-creme-100: #fff8f5; /* Creme oficial */
+  --color-creme-200: #f9ede6;
+  --color-creme-300: #f0ddd2;
+
+  --color-marrom-300: #c39683;
+  --color-marrom-400: #a56c53;
+  --color-marrom-500: #8b4e39; /* Marrom oficial */
+  --color-marrom-600: #74402f;
+
+  --color-chocolate-400: #7a5548;
+  --color-chocolate-500: #5d4037; /* Chocolate oficial */
+  --color-chocolate-600: #4a332c;
+  --color-chocolate-700: #3a2722;
+
+  --color-dourado: #c9a227;
+
+  /* Tipografia */
+  --font-script: 'Satisfy', ui-serif, cursive;
+  --font-sans:
+    'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Raios e sombras — cards suaves, bordas arredondadas */
+  --radius-doce: 1.25rem;
+  --radius-doce-lg: 1.75rem;
+  --shadow-doce: 0 4px 20px -4px rgb(93 64 55 / 0.12);
+  --shadow-doce-lg: 0 12px 40px -8px rgb(93 64 55 / 0.18);
+  --shadow-rosa: 0 8px 24px -6px rgb(233 30 99 / 0.35);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-creme-100);
+    color: var(--color-chocolate-500);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-chocolate-500);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Acessibilidade: foco sempre visível e com contraste. */
+  :focus-visible {
+    outline: 3px solid var(--color-rosa-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Respeita quem prefere menos movimento. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Fonte só troca quando carregada, evitando layout shift. */
+  @font-face {
+    font-family: 'Poppins';
+    font-display: swap;
+    src: local('Poppins');
+  }
+}
+
+/* ==========================================================================
+   Utilitários da marca
+   ========================================================================== */
+@utility fonte-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+}
+
+@utility link-pular {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+
+  &:focus {
+    left: 1rem;
+    top: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-rosa-500);
+    color: white;
+    border-radius: var(--radius-doce);
+  }
+}
+
+/* Skeleton de carregamento com o tom creme da marca. */
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-creme-200) 25%,
+    var(--color-creme-300) 37%,
+    var(--color-creme-200) 63%
+  );
+  background-size: 400% 100%;
+  animation: brilho-skeleton 1.4s ease infinite;
+}
+
+@keyframes brilho-skeleton {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
