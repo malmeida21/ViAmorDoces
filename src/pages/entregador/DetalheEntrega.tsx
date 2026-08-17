@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Botao } from '@/components/ui/Botao';
+import { Icone } from '@/components/Icone';
 import { AreaTexto, Campo } from '@/components/ui/Campo';
 import { Carregando, EstadoErro } from '@/components/ui/Estados';
 import { useSeo } from '@/hooks/useSeo';
@@ -90,7 +91,7 @@ export default function DetalheEntrega() {
           href={`tel:${entrega.cliente_telefone}`}
           className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-chocolate-500 px-4 font-semibold text-creme-100"
         >
-          📞 Ligar para o cliente
+          <Icone nome="telefone" className="size-5" /> Ligar para o cliente
         </a>
       </section>
 
@@ -117,7 +118,7 @@ export default function DetalheEntrega() {
             rel="noopener noreferrer"
             className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-rosa-500 px-4 font-semibold text-white"
           >
-            🗺️ Abrir no mapa
+            <Icone nome="mapa" className="size-5" /> Abrir no mapa
           </a>
         </section>
       )}
@@ -171,18 +172,18 @@ export default function DetalheEntrega() {
       </section>
 
       {/* Ações */}
-      {!entrega.entregue_em && (
+      {!entrega.entregue_em && entrega.status !== 'DELIVERED' && (
         <section className="mt-4 rounded-doce-lg bg-white p-4 shadow-doce">
           <h2 className="mb-3 font-semibold text-chocolate-500">Ações</h2>
 
-          {!entrega.saiu_em ? (
+          {entrega.status !== 'OUT_FOR_DELIVERY' ? (
             <Botao
               larguraTotal
               tamanho="grande"
               carregando={processando}
               onClick={() => executar(() => registrarSaidaEntrega(entrega.pedido_id))}
             >
-              🛵 Saí para entrega
+              <Icone nome="moto" className="size-5" /> Saí para entrega
             </Botao>
           ) : (
             <div className="space-y-3">

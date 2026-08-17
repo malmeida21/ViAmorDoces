@@ -31,7 +31,7 @@ export default function MeusFavoritos() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16">
         <EstadoVazio
-          icone="💗"
+          icone="coracao"
           titulo="Nenhum favorito ainda"
           descricao="Toque no coração dos doces que você amar e eles ficam guardadinhos aqui."
           acao={{ rotulo: 'Ver produtos', para: '/produtos' }}

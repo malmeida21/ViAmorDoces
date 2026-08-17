@@ -55,6 +55,7 @@ $PSQL -f "$RAIZ/supabase/seed.sql"
 
 echo "→ testes"
 $PSQL -f "$RAIZ/tests/sql/fluxo_completo.sql"
+$PSQL -f "$RAIZ/tests/sql/login_social.sql"
 $PSQL -f "$RAIZ/tests/sql/politicas_rls.sql"
 
 echo ""

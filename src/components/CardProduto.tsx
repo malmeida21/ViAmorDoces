@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { imagemPrincipal, precoEfetivo } from '@/services/loja';
+import { Icone } from '@/components/Icone';
 import { useCarrinho } from '@/features/carrinho/useCarrinho';
 import { formatarPreco } from '@/utils/formato';
 import type { Produto } from '@/types/banco';
@@ -36,8 +37,8 @@ export function CardProduto({ produto, prioridade = false }: CardProdutoProps) {
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex size-full items-center justify-center text-5xl" aria-hidden="true">
-            🍰
+          <div className="flex size-full items-center justify-center text-rosa-200">
+            <Icone nome="cupcake" className="size-16" traco={1.2} />
           </div>
         )}
 
@@ -47,11 +48,6 @@ export function CardProduto({ produto, prioridade = false }: CardProdutoProps) {
           </span>
         )}
 
-        {produto.eh_demonstracao && (
-          <span className="absolute right-3 top-3 rounded-full bg-chocolate-500/85 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-creme-100">
-            Exemplo
-          </span>
-        )}
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-4">

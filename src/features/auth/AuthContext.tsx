@@ -107,6 +107,53 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
   }, []);
 
+  /**
+   * Login com Google.
+   *
+   * O Google não envia CPF nem telefone, então o perfil nasce incompleto e o
+   * cliente é levado para `/completar-cadastro` antes de conseguir pedir. Quem
+   * impede o pedido incompleto é o banco, não esta tela.
+   */
+  const entrarComGoogle = useCallback(async (destino = '/minha-conta') => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/apos-login?destino=${encodeURIComponent(destino)}`,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+    if (error) throw error;
+  }, []);
+
+  const completarCadastro = useCallback(
+    async (dados: {
+      cpf: string;
+      telefone: string;
+      nomeCompleto?: string;
+      dataNascimento?: string;
+    }) => {
+      if (!cpfValido(dados.cpf)) {
+        throw new Error('CPF inválido. Confira os números digitados.');
+      }
+      if (!telefoneValido(dados.telefone)) {
+        throw new Error('Telefone inválido. Use DDD + número.');
+      }
+
+      const { error } = await supabase.rpc('completar_cadastro', {
+        p_cpf: apenasDigitos(dados.cpf),
+        p_telefone: apenasDigitos(dados.telefone),
+        p_nome_completo: dados.nomeCompleto?.trim() || null,
+        p_data_nascimento: dados.dataNascimento || null,
+      });
+      if (error) throw error;
+
+      // Recarrega para que `cadastroCompleto` reflita a mudança na hora.
+      const { data } = await supabase.auth.getUser();
+      if (data.user) await carregarPerfil(data.user.id);
+    },
+    [carregarPerfil],
+  );
+
   const sair = useCallback(async () => {
     await supabase.auth.signOut();
     setPerfil(null);
@@ -139,11 +186,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       perfil,
       papeis,
       carregando,
+      cadastroCompleto: Boolean(perfil?.cpf && perfil?.telefone),
       ehAdmin: papeis.includes('ADMIN'),
       ehEquipe: papeis.includes('ADMIN') || papeis.includes('FUNCIONARIO'),
       ehEntregador: papeis.includes('ENTREGADOR'),
       cadastrar,
       entrar,
+      entrarComGoogle,
+      completarCadastro,
       sair,
       recuperarSenha,
       alterarSenha,
@@ -156,6 +206,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       carregando,
       cadastrar,
       entrar,
+      entrarComGoogle,
+      completarCadastro,
       sair,
       recuperarSenha,
       alterarSenha,

@@ -48,7 +48,7 @@ export default function PainelEntregador() {
 
       {entregas.length === 0 ? (
         <EstadoVazio
-          icone="🛵"
+          icone="moto"
           titulo="Nenhuma entrega atribuída"
           descricao="Assim que a confeitaria atribuir uma entrega para você, ela aparece aqui."
         />

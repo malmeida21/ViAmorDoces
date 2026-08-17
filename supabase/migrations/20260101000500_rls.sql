@@ -555,3 +555,27 @@ with (security_invoker = off) as
   where d.entregador_id = public.meu_id_entregador();
 
 grant select on public.minhas_entregas to authenticated;
+
+-- =============================================================================
+-- Permissões de tabela
+--
+-- RLS filtra LINHAS, mas o Postgres exige antes o privilégio na TABELA. Sem
+-- estes grants, toda consulta volta "permissão negada" mesmo com política
+-- correta. O Supabase costuma configurar isso por default privileges; deixamos
+-- explícito para que o schema funcione em qualquer projeto.
+--
+-- Conceder DML amplo aqui é seguro porque nenhuma linha passa sem uma política
+-- permissiva — e `anon` recebe apenas leitura.
+-- =============================================================================
+
+grant usage on schema public to anon, authenticated;
+
+grant select on all tables in schema public to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- Vale também para o que for criado depois desta migration.
+alter default privileges in schema public grant select on tables to anon;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated;

@@ -106,12 +106,14 @@ export default function AdminPedidos() {
 
       {!data?.length ? (
         <div className="mt-6">
-          <EstadoVazio icone="📦" titulo="Nenhum pedido por aqui" />
+          <EstadoVazio icone="pacote" titulo="Nenhum pedido por aqui" />
         </div>
       ) : (
         <ul className="mt-5 space-y-3">
           {data.map((pedido) => {
-            const proximo = PROXIMO[pedido.status];
+            const proximo = pedido.status === 'OUT_FOR_DELIVERY'
+              ? 'DELIVERED'
+              : PROXIMO[pedido.status];
             const processando = ocupado === pedido.id;
 
             return (

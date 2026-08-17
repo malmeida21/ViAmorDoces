@@ -1,4 +1,5 @@
 import { BotaoLink } from './Botao';
+import { Icone, type NomeIcone } from '@/components/Icone';
 
 /** Estados de tela: carregando, vazio e erro. */
 
@@ -21,16 +22,14 @@ export function Carregando({ mensagem = 'Carregando...' }: { mensagem?: string }
 interface EstadoVazioProps {
   titulo: string;
   descricao?: string;
-  icone?: string;
+  icone?: NomeIcone;
   acao?: { rotulo: string; para: string };
 }
 
-export function EstadoVazio({ titulo, descricao, icone = '🍰', acao }: EstadoVazioProps) {
+export function EstadoVazio({ titulo, descricao, icone = 'cupcake', acao }: EstadoVazioProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-doce-lg bg-white/60 px-6 py-14 text-center">
-      <span className="text-5xl" aria-hidden="true">
-        {icone}
-      </span>
+      <Icone nome={icone} className="size-14 text-rosa-300" traco={1.3} />
       <h2 className="text-xl font-semibold text-chocolate-500">{titulo}</h2>
       {descricao && <p className="max-w-sm text-sm text-marrom-400">{descricao}</p>}
       {acao && (
@@ -56,9 +55,7 @@ export function EstadoErro({
       role="alert"
       className="flex flex-col items-center justify-center gap-3 rounded-doce-lg bg-white/60 px-6 py-14 text-center"
     >
-      <span className="text-5xl" aria-hidden="true">
-        😔
-      </span>
+      <Icone nome="triste" className="size-14 text-marrom-300" traco={1.3} />
       <h2 className="text-xl font-semibold text-chocolate-500">Ops!</h2>
       <p className="max-w-sm text-sm text-marrom-400">{mensagem}</p>
       {aoTentarNovamente && (

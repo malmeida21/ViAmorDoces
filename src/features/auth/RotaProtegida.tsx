@@ -7,6 +7,8 @@ interface RotaProtegidaProps {
   children: React.ReactNode;
   /** Se informado, exige pelo menos um destes papéis. */
   papeis?: PapelUsuario[];
+  /** Redireciona para completar o cadastro se faltarem CPF/telefone. */
+  exigeCadastroCompleto?: boolean;
 }
 
 /**
@@ -16,8 +18,8 @@ interface RotaProtegidaProps {
  * URL ou edite o estado no navegador, as políticas RLS não devolvem dado
  * nenhum. A tela apenas evita mostrar um painel vazio e confuso.
  */
-export function RotaProtegida({ children, papeis }: RotaProtegidaProps) {
-  const { usuario, papeis: meusPapeis, carregando } = useAuth();
+export function RotaProtegida({ children, papeis, exigeCadastroCompleto }: RotaProtegidaProps) {
+  const { usuario, papeis: meusPapeis, carregando, cadastroCompleto } = useAuth();
   const local = useLocation();
 
   if (carregando) {
@@ -31,6 +33,16 @@ export function RotaProtegida({ children, papeis }: RotaProtegidaProps) {
 
   if (papeis && !papeis.some((p) => meusPapeis.includes(p))) {
     return <Navigate to="/" replace />;
+  }
+
+  // Login social não traz CPF nem telefone; sem eles o banco recusa o pedido.
+  if (exigeCadastroCompleto && !cadastroCompleto) {
+    return (
+      <Navigate
+        to={`/completar-cadastro?destino=${encodeURIComponent(local.pathname)}`}
+        replace
+      />
+    );
   }
 
   return <>{children}</>;

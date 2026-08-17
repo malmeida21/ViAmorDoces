@@ -173,7 +173,14 @@ export default function DetalhePedido() {
           </BotaoLink>
         )}
 
-        {config?.whatsapp && (
+        {pedido.status === 'DELIVERED' ? (
+          <BotaoLink
+            para={`/minha-conta/avaliacoes?aba=pendentes&pedido=${pedido.id}#${pedido.id}`}
+            larguraTotal
+          >
+            Avaliar pedido
+          </BotaoLink>
+        ) : config?.whatsapp ? (
           <BotaoLink
             para={linkWhatsApp(config.whatsapp, MENSAGENS.pedido(pedido.numero))}
             externo
@@ -182,7 +189,7 @@ export default function DetalhePedido() {
           >
             Falar sobre este pedido
           </BotaoLink>
-        )}
+        ) : null}
 
         {podeCancelar && (
           <Botao variante="perigo" larguraTotal carregando={cancelando} onClick={cancelar}>

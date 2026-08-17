@@ -22,7 +22,7 @@ end $$;
 -- Uma segunda cliente e um segundo entregador, para testar o isolamento.
 insert into auth.users (id, email, raw_user_meta_data) values
  ('44444444-4444-4444-4444-444444444444','carlos@teste.com',
-  '{"nome_completo":"Carlos Cliente","cpf":"045.947.870-29","telefone":"(21) 95555-5555"}'),
+  '{"nome_completo":"Carlos Cliente","cpf":"111.222.333-96","telefone":"(21) 95555-5555"}'),
  ('55555555-5555-5555-5555-555555555555','pedro@viamordoces.com.br',
   '{"nome_completo":"Pedro Entregador","cpf":"926.144.130-03","telefone":"(21) 94444-4444"}');
 

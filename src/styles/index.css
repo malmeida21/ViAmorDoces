@@ -32,6 +32,9 @@
 
   --color-dourado: #c9a227;
 
+  /* Breakpoint extra para celulares bem estreitos (iPhone SE e afins) */
+  --breakpoint-xs: 22rem;
+
   /* Tipografia */
   --font-script: 'Satisfy', ui-serif, cursive;
   --font-sans:
@@ -93,12 +96,10 @@
     }
   }
 
-  /* Fonte só troca quando carregada, evitando layout shift. */
-  @font-face {
-    font-family: 'Poppins';
-    font-display: swap;
-    src: local('Poppins');
-  }
+  /* As fontes vêm do <link> do Google Fonts no index.html, já com
+     `display=swap`. Não declaramos @font-face aqui: uma declaração com
+     `src: local(...)` sobrescreveria as faces reais e quebraria os pesos em
+     quem não tem a fonte instalada na máquina. */
 }
 
 /* ==========================================================================
@@ -107,6 +108,9 @@
 @utility fonte-script {
   font-family: var(--font-script);
   font-weight: 400;
+  /* Folga para as swashes da fonte manuscrita não encostarem na borda quando o
+     texto fica dentro de um container com overflow oculto (hero e rodapé). */
+  padding-inline-start: 0.08em;
 }
 
 @utility link-pular {

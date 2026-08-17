@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Carregando } from '@/components/ui/Estados';
+import { Icone, type NomeIcone } from '@/components/Icone';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSeo } from '@/hooks/useSeo';
@@ -67,11 +68,19 @@ export default function PainelAdmin() {
         <Indicador rotulo="Clientes" valor={String(data?.clientes ?? 0)} />
       </div>
 
-      <nav className="mt-8 grid gap-3 sm:grid-cols-3" aria-label="Áreas do painel">
-        <Atalho para="/admin/pedidos" icone="📦" titulo="Pedidos" texto="Acompanhar e atualizar" />
-        <Atalho para="/admin/produtos" icone="🍰" titulo="Produtos" texto="Catálogo e estoque" />
+      <nav className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Áreas do painel">
+        <Atalho para="/admin/pedidos" icone="pacote" titulo="Pedidos" texto="Acompanhar e atualizar" />
+        <Atalho para="/admin/produtos" icone="cupcake" titulo="Produtos" texto="Catálogo" />
+        <Atalho para="/admin/agenda" icone="relogio" titulo="Agenda" texto="Produção e entregas" />
+        <Atalho para="/admin/avaliacoes" icone="estrela" titulo="Avaliações" texto="Moderar e responder" />
         {ehAdmin && (
-          <Atalho para="/admin/configuracoes" icone="⚙️" titulo="Configurações" texto="Loja, PIX e entrega" />
+          <>
+            <Atalho para="/admin/gerenciamento" icone="engrenagem" titulo="Gerenciamento" texto="Produtos, categorias e pessoas" />
+            <Atalho para="/admin/configuracoes" icone="engrenagem" titulo="Configurações" texto="Loja, PIX e entrega" />
+            <Atalho para="/admin/cupons" icone="presente" titulo="Cupons" texto="Descontos e campanhas" />
+            <Atalho para="/admin/estoque" icone="pacote" titulo="Estoque" texto="Saldos e movimentos" />
+            <Atalho para="/admin/auditoria" icone="lupa" titulo="Auditoria" texto="Histórico administrativo" />
+          </>
         )}
       </nav>
     </div>
@@ -103,13 +112,13 @@ function Indicador({
   );
 }
 
-function Atalho({ para, icone, titulo, texto }: { para: string; icone: string; titulo: string; texto: string }) {
+function Atalho({ para, icone, titulo, texto }: { para: string; icone: NomeIcone; titulo: string; texto: string }) {
   return (
     <Link
       to={para}
       className="flex items-center gap-3 rounded-doce-lg bg-white p-4 shadow-doce transition hover:shadow-doce-lg"
     >
-      <span className="text-2xl" aria-hidden="true">{icone}</span>
+      <Icone nome={icone} className="size-7 shrink-0 text-rosa-500" />
       <span>
         <span className="block font-semibold text-chocolate-500">{titulo}</span>
         <span className="block text-xs text-marrom-400">{texto}</span>

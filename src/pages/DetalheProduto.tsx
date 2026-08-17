@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
+import { Icone } from '@/components/Icone';
 import { AreaTexto } from '@/components/ui/Campo';
 import { Estrelas } from '@/components/CardProduto';
 import { Carregando, EstadoVazio } from '@/components/ui/Estados';
@@ -68,7 +69,7 @@ export default function DetalheProduto() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16">
         <EstadoVazio
-          icone="🍰"
+          icone="cupcake"
           titulo="Produto não encontrado"
           descricao="Talvez ele tenha saído do cardápio. Veja outras delícias!"
           acao={{ rotulo: 'Ver produtos', para: '/produtos' }}
@@ -80,6 +81,10 @@ export default function DetalheProduto() {
   const imagens = produto.imagens ?? [];
   const preco = precoEfetivo(produto);
   const temPromocao = produto.preco_promocional != null;
+  const avaliacoesPublicadas = avaliacoes ?? [];
+  const mediaAvaliacoes = avaliacoesPublicadas.length > 0
+    ? avaliacoesPublicadas.reduce((total, avaliacao) => total + avaliacao.nota, 0) / avaliacoesPublicadas.length
+    : produto.nota_media;
 
   function aoAdicionar() {
     adicionar(produto!, quantidade, observacao.trim() || null);
@@ -115,8 +120,8 @@ export default function DetalheProduto() {
                 className="size-full object-cover"
               />
             ) : (
-              <div className="flex size-full items-center justify-center text-8xl" aria-hidden="true">
-                🍰
+              <div className="flex size-full items-center justify-center text-rosa-200">
+                <Icone nome="cupcake" className="size-28" traco={1.1} />
               </div>
             )}
           </div>
@@ -140,16 +145,49 @@ export default function DetalheProduto() {
               ))}
             </ul>
           )}
+
+          <section aria-labelledby="avaliacoes" className="mt-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="avaliacoes" className="fonte-script text-3xl text-chocolate-500">
+                  Avaliações
+                </h2>
+                <div className="mt-2 flex items-center gap-2">
+                  <Estrelas nota={mediaAvaliacoes} tamanho="size-5" />
+                  <span className="text-sm font-semibold text-chocolate-500">
+                    {mediaAvaliacoes > 0 ? mediaAvaliacoes.toFixed(1).replace('.', ',') : 'Sem nota'}
+                  </span>
+                  <span className="text-sm text-marrom-400">
+                    ({avaliacoesPublicadas.length} {avaliacoesPublicadas.length === 1 ? 'avaliação' : 'avaliações'})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {avaliacoesPublicadas.length > 0 ? (
+              <ul className="mt-4 space-y-3">
+                {avaliacoesPublicadas.map((avaliacao) => (
+                  <li key={avaliacao.id} className="rounded-doce-lg bg-white p-4 shadow-doce">
+                    <div className="flex items-center justify-between gap-3">
+                      <Estrelas nota={avaliacao.nota} />
+                      <span className="text-xs text-marrom-400">{tempoRelativo(avaliacao.criado_em)}</span>
+                    </div>
+                    {avaliacao.comentario && (
+                      <p className="mt-2 text-sm text-chocolate-500">{avaliacao.comentario}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 rounded-doce-lg bg-creme-50 p-4 text-sm text-marrom-400">
+                Este produto ainda não recebeu avaliações publicadas.
+              </p>
+            )}
+          </section>
         </div>
 
         {/* Informações */}
         <div>
-          {produto.eh_demonstracao && (
-            <p className="mb-3 inline-block rounded-full bg-chocolate-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-chocolate-500">
-              Produto de exemplo
-            </p>
-          )}
-
           <h1 className="fonte-script text-4xl text-chocolate-500 sm:text-5xl">{produto.nome}</h1>
 
           {produto.total_avaliacoes > 0 && (
@@ -177,10 +215,18 @@ export default function DetalheProduto() {
           )}
 
           <ul className="mt-5 space-y-1.5 text-sm text-marrom-400">
-            <li>⏱️ Preparo em até {produto.tempo_preparo_horas} horas</li>
-            {produto.peso_gramas && <li>⚖️ Aproximadamente {produto.peso_gramas}g</li>}
-            {produto.tamanho && <li>📏 {produto.tamanho}</li>}
-            {produto.exige_pagamento_antecipado && <li>💳 Requer pagamento antecipado</li>}
+            <li className="flex items-center gap-2">
+              <Icone nome="relogio" className="size-4 shrink-0 text-rosa-400" />
+              Preparo em até {produto.tempo_preparo_horas} horas
+            </li>
+            {produto.peso_gramas && <li>Aproximadamente {produto.peso_gramas}g</li>}
+            {produto.tamanho && <li>{produto.tamanho}</li>}
+            {produto.exige_pagamento_antecipado && (
+              <li className="flex items-center gap-2">
+                <Icone nome="cartao" className="size-4 shrink-0 text-rosa-400" />
+                Requer pagamento antecipado
+              </li>
+            )}
           </ul>
 
           <div className="mt-6 space-y-3">
@@ -235,28 +281,6 @@ export default function DetalheProduto() {
         </div>
       </div>
 
-      {/* Avaliações */}
-      {(avaliacoes?.length ?? 0) > 0 && (
-        <section aria-labelledby="avaliacoes" className="mt-12">
-          <h2 id="avaliacoes" className="fonte-script text-3xl text-chocolate-500">
-            O que dizem sobre este doce
-          </h2>
-
-          <ul className="mt-5 space-y-3">
-            {avaliacoes!.map((a) => (
-              <li key={a.id} className="rounded-doce-lg bg-white p-4 shadow-doce">
-                <div className="flex items-center justify-between gap-3">
-                  <Estrelas nota={a.nota} />
-                  <span className="text-xs text-marrom-400">{tempoRelativo(a.criado_em)}</span>
-                </div>
-                {a.comentario && (
-                  <p className="mt-2 text-sm text-chocolate-500">{a.comentario}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { Icone, type NomeIcone } from '@/components/Icone';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSeo } from '@/hooks/useSeo';
 import { ocultarCpf, mascararTelefone } from '@/utils/documentos';
 import { formatarData } from '@/utils/formato';
 
-const ATALHOS = [
-  { para: '/minha-conta/pedidos', icone: '📦', titulo: 'Meus pedidos', texto: 'Acompanhe suas encomendas' },
-  { para: '/minha-conta/favoritos', icone: '💗', titulo: 'Meus favoritos', texto: 'Os doces que você amou' },
-  { para: '/minha-conta/pontos', icone: '⭐', titulo: 'Meus pontos', texto: 'Saldo e benefícios' },
-  { para: '/minha-conta/enderecos', icone: '📍', titulo: 'Meus endereços', texto: 'Onde entregamos' },
+const ATALHOS: { para: string; icone: NomeIcone; titulo: string; texto: string }[] = [
+  { para: '/minha-conta/pedidos', icone: 'pacote', titulo: 'Meus pedidos', texto: 'Acompanhe suas encomendas' },
+  { para: '/minha-conta/favoritos', icone: 'coracao', titulo: 'Meus favoritos', texto: 'Os doces que você amou' },
+  { para: '/minha-conta/pontos', icone: 'estrela', titulo: 'Meus pontos', texto: 'Saldo e benefícios' },
+  { para: '/minha-conta/enderecos', icone: 'local', titulo: 'Meus endereços', texto: 'Onde entregamos' },
+  { para: '/minha-conta/avaliacoes', icone: 'estrela', titulo: 'Minhas avaliações', texto: 'Seus comentários e notas' },
 ];
 
 export default function MinhaConta() {
@@ -53,7 +55,7 @@ export default function MinhaConta() {
             to={a.para}
             className="flex items-center gap-3 rounded-doce-lg bg-white p-4 shadow-doce transition hover:shadow-doce-lg"
           >
-            <span className="text-2xl" aria-hidden="true">{a.icone}</span>
+            <Icone nome={a.icone} className="size-7 shrink-0 text-rosa-500" />
             <span>
               <span className="block font-semibold text-chocolate-500">{a.titulo}</span>
               <span className="block text-xs text-marrom-400">{a.texto}</span>
@@ -79,14 +81,14 @@ export default function MinhaConta() {
             <dt className="text-marrom-400">Telefone</dt>
             <dd className="text-right font-medium">{mascararTelefone(perfil?.telefone ?? '')}</dd>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-marrom-400">E-mail</dt>
+          <div className="flex min-w-0 justify-between gap-4">
+            <dt className="shrink-0 text-marrom-400">E-mail</dt>
             <dd className="truncate text-right font-medium">{perfil?.email}</dd>
           </div>
           {perfil?.data_nascimento && (
             <div className="flex justify-between gap-4">
               <dt className="text-marrom-400">Aniversário</dt>
-              <dd className="text-right font-medium">{formatarData(perfil.data_nascimento)} 🎂</dd>
+              <dd className="text-right font-medium">{formatarData(perfil.data_nascimento)}</dd>
             </div>
           )}
         </dl>

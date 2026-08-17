@@ -190,6 +190,11 @@ export interface Pedido {
   observacoes: string | null;
   criado_em: string;
   itens?: ItemPedido[];
+  entrega?: {
+    id: string;
+    entregador_id: string | null;
+    entregador?: { id: string; profile?: { nome_completo: string } | null } | null;
+  } | null;
 }
 
 export interface EnderecoSnapshot {
@@ -224,6 +229,29 @@ export interface Avaliacao {
   comentario: string | null;
   criado_em: string;
   autor?: { nome_completo: string } | null;
+}
+
+export interface Review {
+  id: string;
+  profile_id: string;
+  pedido_id: string;
+  produto_id: string | null;
+  nota: number;
+  nota_atendimento?: number | null;
+  comentario: string | null;
+  aprovada: boolean;
+  oculta: boolean;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface ReviewReply {
+  id: string;
+  review_id: string;
+  resposta: string;
+  autor_id?: string | null;
+  criado_em: string;
+  atualizado_em: string;
 }
 
 export interface ContaFidelidade {

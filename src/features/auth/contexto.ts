@@ -19,12 +19,22 @@ export interface EstadoAuth {
   papeis: PapelUsuario[];
   carregando: boolean;
 
+  /** CPF e telefone preenchidos. Falso logo após um login social. */
+  cadastroCompleto: boolean;
+
   ehAdmin: boolean;
   ehEquipe: boolean;
   ehEntregador: boolean;
 
   cadastrar: (dados: DadosCadastro) => Promise<{ precisaConfirmarEmail: boolean }>;
   entrar: (email: string, senha: string) => Promise<void>;
+  entrarComGoogle: (destino?: string) => Promise<void>;
+  completarCadastro: (dados: {
+    cpf: string;
+    telefone: string;
+    nomeCompleto?: string;
+    dataNascimento?: string;
+  }) => Promise<void>;
   sair: () => Promise<void>;
   recuperarSenha: (email: string) => Promise<void>;
   alterarSenha: (novaSenha: string) => Promise<void>;

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Botao } from '@/components/ui/Botao';
+import { Icone } from '@/components/Icone';
 import { Carregando } from '@/components/ui/Estados';
 import { supabase } from '@/lib/supabase';
 import { useSeo } from '@/hooks/useSeo';
@@ -16,13 +17,17 @@ export default function AdminProdutos() {
   });
 
   async function alternarAtivo(id: string, ativo: boolean) {
-    await supabase.from('products').update({ ativo: !ativo }).eq('id', id);
+    const { error } = await supabase.from('products').update({ ativo: !ativo }).eq('id', id);
+    if (error) throw error;
     await cliente.invalidateQueries({ queryKey: ['admin-produtos'] });
+    await cliente.invalidateQueries({ queryKey: ['produtos'] });
   }
 
   async function alternarDestaque(id: string, destaque: boolean) {
-    await supabase.from('products').update({ destaque: !destaque }).eq('id', id);
+    const { error } = await supabase.from('products').update({ destaque: !destaque }).eq('id', id);
+    if (error) throw error;
     await cliente.invalidateQueries({ queryKey: ['admin-produtos'] });
+    await cliente.invalidateQueries({ queryKey: ['produtos'] });
   }
 
   if (isLoading) return <Carregando />;
@@ -43,11 +48,6 @@ export default function AdminProdutos() {
             <div className="min-w-0">
               <p className="font-semibold text-chocolate-500">
                 {p.nome}
-                {p.eh_demonstracao && (
-                  <span className="ml-2 rounded-full bg-creme-200 px-2 py-0.5 text-xs text-marrom-400">
-                    exemplo
-                  </span>
-                )}
               </p>
               <p className="text-sm text-marrom-400">
                 {formatarPreco(p.preco_promocional ?? p.preco)} · {p.categoria?.nome ?? 'Sem categoria'}
@@ -60,7 +60,10 @@ export default function AdminProdutos() {
                 variante={p.destaque ? 'primario' : 'contorno'}
                 onClick={() => alternarDestaque(p.id, p.destaque)}
               >
-                {p.destaque ? '★ Destaque' : '☆ Destacar'}
+                <>
+                  <Icone nome="estrela" className="size-4" />
+                  {p.destaque ? 'Destaque' : 'Destacar'}
+                </>
               </Botao>
               <Botao
                 tamanho="pequeno"

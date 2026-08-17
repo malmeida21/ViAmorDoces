@@ -144,7 +144,7 @@ export default function Produtos() {
         <EstadoErro aoTentarNovamente={() => void refetch()} />
       ) : (data?.produtos.length ?? 0) === 0 ? (
         <EstadoVazio
-          icone="🔍"
+          icone="lupa"
           titulo="Nenhum doce encontrado"
           descricao="Tente buscar por outro termo ou explore as categorias."
           acao={{ rotulo: 'Ver todos os produtos', para: '/produtos' }}

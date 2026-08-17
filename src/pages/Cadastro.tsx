@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Botao } from '@/components/ui/Botao';
+import { Icone } from '@/components/Icone';
 import { Campo } from '@/components/ui/Campo';
 import { Logo } from '@/components/marca/Logo';
+import { BotaoGoogle, SeparadorOu } from '@/components/BotaoGoogle';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSeo } from '@/hooks/useSeo';
 import { mensagemDeErro } from '@/lib/supabase';
@@ -107,9 +109,7 @@ export default function Cadastro() {
   if (sucesso) {
     return (
       <div className="mx-auto max-w-md px-5 py-16 text-center sm:px-8">
-        <span className="text-6xl" aria-hidden="true">
-          📬
-        </span>
+        <Icone nome="envelope" className="mx-auto size-16 text-rosa-500" traco={1.3} />
         <h1 className="fonte-script mt-4 text-4xl text-chocolate-500">Quase lá!</h1>
         <p className="mt-3 text-marrom-400">
           Enviamos um e-mail de confirmação para <strong>{form.email}</strong>. Clique no link
@@ -133,6 +133,11 @@ export default function Cadastro() {
         <p className="mt-1 text-sm text-marrom-400">
           É rapidinho — e já garante seus pontos de boas-vindas.
         </p>
+      </div>
+
+      <div className="mb-5 space-y-4">
+        <BotaoGoogle rotulo="Cadastrar com Google" />
+        <SeparadorOu />
       </div>
 
       <form onSubmit={aoEnviar} noValidate className="space-y-4">

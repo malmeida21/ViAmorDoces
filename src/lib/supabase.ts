@@ -68,6 +68,11 @@ export function mensagemDeErro(erro: unknown): string {
       return 'Você não tem permissão para esta ação.';
     case 'PGRST301':
       return 'Sua sessão expirou. Entre novamente.';
+    case 'PGRST205':
+      // Tabela inexistente = migrations não aplicadas. Só acontece em setup.
+      return import.meta.env.DEV
+        ? 'O banco ainda não tem as tabelas. Rode as migrations (veja o README) e recarregue.'
+        : 'Estamos em manutenção. Tente novamente em instantes.';
     default:
       break;
   }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
+import { Icone } from '@/components/Icone';
 import { Carregando, EstadoErro } from '@/components/ui/Estados';
 import { useConfiguracoes } from '@/hooks/useConfiguracoes';
 import { useSeo } from '@/hooks/useSeo';
@@ -75,9 +76,7 @@ export default function PedidoConfirmado() {
   return (
     <div className="mx-auto max-w-2xl px-5 py-10 sm:px-8">
       <div className="text-center">
-        <span className="text-6xl" aria-hidden="true">
-          🎉
-        </span>
+        <Icone nome="confete" className="mx-auto size-16 text-rosa-500" traco={1.3} />
         <h1 className="fonte-script mt-3 text-4xl text-chocolate-500 sm:text-5xl">
           Seu pedido foi recebido!
         </h1>
@@ -228,8 +227,9 @@ export default function PedidoConfirmado() {
 
         {pedido.pontos_gerados > 0 && (
           <p className="mt-4 rounded-doce bg-rosa-100 px-4 py-3 text-sm text-chocolate-500">
+            <Icone nome="estrela" className="mr-1 inline-block size-4 align-text-bottom" />
             Você vai ganhar <strong>{pedido.pontos_gerados} pontos</strong> quando este pedido
-            for entregue! ⭐
+            for entregue!
           </p>
         )}
       </section>

@@ -76,10 +76,29 @@ supabase link --project-ref SEU_PROJECT_REF
 
 ### Migrations e seed
 
+**Caminho rápido (sem instalar nada):** abra o painel do Supabase →
+**SQL Editor → New query**, cole todo o conteúdo de
+[`supabase/schema_completo.sql`](supabase/schema_completo.sql) e clique em **Run**.
+Esse arquivo é a junção de todas as migrations com o seed, na ordem correta.
+
+**Caminho com a CLI** (recomendado quando o projeto já está em produção, porque
+mantém o histórico de migrations):
+
 ```bash
 supabase db push     # aplica as migrations em supabase/migrations/
 psql "$DATABASE_URL" -f supabase/seed.sql   # dados iniciais
 ```
+
+> Para recomeçar do zero em um projeto de testes, execute antes:
+> ```sql
+> drop schema public cascade;
+> create schema public;
+> grant usage on schema public to anon, authenticated, service_role;
+> grant all on schema public to postgres;
+> ```
+
+Se o site abrir sem categorias e sem produtos, é sinal de que este passo ainda
+não foi feito.
 
 As migrations criam, em ordem:
 
@@ -107,7 +126,27 @@ No painel do Supabase → **Authentication → Providers → Email**:
 
 - ative **Confirm email**;
 - em **URL Configuration**, defina o Site URL e adicione as URLs de redirect:
-  `https://seu-site/entrar`, `https://seu-site/redefinir-senha`.
+  `https://seu-site/entrar`, `https://seu-site/redefinir-senha`,
+  `https://seu-site/apos-login`.
+
+#### Login com Google
+
+1. No [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
+   crie um **OAuth client ID** do tipo *Web application*.
+2. Em **Authorized redirect URIs**, informe o callback do Supabase:
+   `https://SEU-PROJETO.supabase.co/auth/v1/callback`
+3. No Supabase → **Authentication → Providers → Google**: ative e cole o
+   *Client ID* e o *Client Secret*.
+4. Em **URL Configuration → Redirect URLs**, acrescente
+   `http://localhost:5173/apos-login` (desenvolvimento) e
+   `https://seu-dominio/apos-login` (produção).
+
+> **Como o CPF entra nessa história:** o Google não fornece CPF nem telefone, e
+> ambos são obrigatórios. Quem entra pelo Google tem o perfil criado como
+> *incompleto* e é levado para `/completar-cadastro` antes de conseguir fechar
+> um pedido. A regra é aplicada pelo banco (trigger em `orders`), não pela tela:
+> um pedido de perfil incompleto é recusado mesmo via API. Depois de informado,
+> o CPF não pode mais ser alterado pelo cliente.
 
 O cadastro exige **CPF e telefone válidos**. A trigger `interno.provisionar_novo_usuario`
 cria o perfil a partir dos metadados do `signUp` e recusa dados inválidos — não existe
@@ -161,6 +200,21 @@ Quando houver integração com a API PIX do banco, basta uma Edge Function chama
 O webhook deve validar a assinatura, gravar em `payment_transactions` (o índice único
 `(provedor, evento_externo_id)` garante idempotência) e chamar `confirmar_pagamento`.
 Dados de cartão nunca passam pela aplicação.
+
+---
+
+## Resolvendo problemas
+
+| Sintoma | Causa provável | Solução |
+|---|---|---|
+| Tela "Configuração pendente" | Falta o `.env.local` | `cp .env.example .env.local`, preencha e reinicie o `npm run dev` |
+| Tela "Chave incorreta detectada" | Colaram a chave secreta no lugar da pública | Use a *publishable/anon key* (Project Settings → API Keys) |
+| Site abre, mas sem categorias/produtos | Banco vazio | Aplique o `supabase/schema_completo.sql` (veja acima) |
+| "Você não tem permissão para esta ação" em tudo | Grants ausentes | Reaplique a migration `…000500_rls.sql`, que concede os privilégios de tabela |
+| Alterei o `.env.local` e nada mudou | Vite lê o env só na inicialização | Pare e rode `npm run dev` de novo |
+
+O arquivo `.env.example` é um **modelo** e não é lido pelo Vite — as variáveis
+precisam estar em `.env.local` (que o `.gitignore` já protege).
 
 ---
 

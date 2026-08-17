@@ -1,5 +1,11 @@
 # Roadmap — Vi amor doces ❤️
 
+> Atualização de implementação: as áreas administrativas de avaliações, cupons,
+> estoque, agenda e auditoria foram adicionadas, além do centro de notificações
+> internas e do formulário de contato. O que depende de configuração remota
+> (Storage, Supabase CLI, Mercado Pago e canais externos) continua indicado como
+> pendente até ser validado no ambiente de produção.
+
 Plano de execução passo a passo do e-commerce + mini-ERP da confeitaria.
 Cada fase tem **entregáveis**, **critérios de conclusão** e **checkpoints de segurança/performance**.
 
@@ -169,6 +175,29 @@ Rodapé: onda de chocolate escorrido (SVG) sobre `#5D4037`, com corações rosa 
 - Deploy GitHub → Cloudflare Pages; domínio `www.viamordoces.com.br` preparado (não obrigatório)
 
 **Concluído quando:** o fluxo do critério de aceite (§49 das regras) roda ponta a ponta em produção.
+
+## Status da implementação
+
+### Entregue nesta rodada
+
+- Administração de avaliações: aprovação, ocultação e resposta da loja.
+- Administração de cupons: criação, edição, ativação, validade, limites e tipos.
+- Administração de estoque: saldo, estoque mínimo e movimentos atômicos.
+- Agenda administrativa: visualização por dia, semana e mês, pedidos por data e horários ativos.
+- Validação server-side da janela de checkout contra `opening_hours`.
+- Centro de notificações internas no cabeçalho para usuários autenticados.
+- Consulta de auditoria administrativa com filtros por ação e entidade.
+- Formulário de contato com WhatsApp e fallback para e-mail.
+
+### Ainda pendente para conclusão geral
+
+- Provisionar e validar o bucket `imagens-produtos` e suas políticas no Supabase remoto.
+- Implementar e validar Edge Functions/webhook assinado do Mercado Pago.
+- Substituir janelas fixas do frontend por janelas carregadas de `opening_hours`.
+- Relatórios avançados, gráficos, exportação e taxa de conversão.
+- Integrações reais de e-mail/WhatsApp para notificações.
+- Testes unitários, integração, Storage, concorrência e execução em CI.
+- Auditoria de segurança final e medição Lighthouse em produção.
 
 ---
 

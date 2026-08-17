@@ -28,7 +28,7 @@ export default function MeusEnderecos() {
 
       {!data?.length ? (
         <EstadoVazio
-          icone="📍"
+          icone="local"
           titulo="Nenhum endereço cadastrado"
           descricao="Você pode cadastrar um endereço na hora de finalizar o pedido."
           acao={{ rotulo: 'Ver produtos', para: '/produtos' }}

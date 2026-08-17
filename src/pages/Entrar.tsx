@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Botao } from '@/components/ui/Botao';
 import { Campo } from '@/components/ui/Campo';
 import { Logo } from '@/components/marca/Logo';
+import { BotaoGoogle, SeparadorOu } from '@/components/BotaoGoogle';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCarrinho } from '@/features/carrinho/useCarrinho';
 import { useSeo } from '@/hooks/useSeo';
@@ -46,6 +47,11 @@ export default function Entrar() {
         <Logo tamanho="medio" comLink={false} className="justify-center" />
         <h1 className="fonte-script mt-4 text-4xl text-chocolate-500">Que bom te ver!</h1>
         <p className="mt-1 text-sm text-marrom-400">Entre para acompanhar seus pedidos.</p>
+      </div>
+
+      <div className="mb-5 space-y-4">
+        <BotaoGoogle destino={local.state?.de ?? '/minha-conta'} rotulo="Entrar com Google" />
+        <SeparadorOu />
       </div>
 
       <form onSubmit={aoEnviar} noValidate className="space-y-4">

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '@/components/marca/Logo';
+import { Icone } from '@/components/Icone';
 import { useConfiguracoes } from '@/hooks/useConfiguracoes';
 import { linkWhatsApp } from '@/utils/whatsapp';
 
@@ -22,39 +23,37 @@ export function RodapeChocolate() {
     <footer className="mt-16">
       {/* --- Escorrido de chocolate ------------------------------------- */}
       <div aria-hidden="true" className="relative -mb-px block leading-[0]">
+        {/*
+          `preserveAspectRatio="none"` é obrigatório aqui: a faixa tem altura
+          fixa em CSS e largura 100%. Com qualquer outro valor o SVG mantém a
+          proporção do viewBox e, em telas largas, escala tanto que a região das
+          ondas sai da área visível — sobrando só o preenchimento, com a borda
+          reta. Com `none`, o viewBox mapeia exatamente na caixa em qualquer
+          largura; a curva estica na horizontal, que é o efeito desejado.
+
+          Os lobos têm larguras e alturas diferentes de propósito: chocolate
+          derramado não é simétrico.
+        */}
         <svg
-          viewBox="0 0 1440 130"
+          viewBox="0 0 1440 96"
           preserveAspectRatio="none"
-          className="block h-16 w-full sm:h-24"
+          className="block h-12 w-full sm:h-16 lg:h-20"
           role="presentation"
         >
           <path
             fill="#5D4037"
-            d="M0,44
-               C 60,26 110,72 168,66
-               C 226,60 250,20 310,26
-               C 356,31 372,66 404,70
-               L 404,70
-               C 440,74 470,34 516,36
-               C 566,38 590,78 640,74
-               C 684,70 700,30 748,32
-               C 800,34 820,80 872,76
-               C 918,72 934,28 984,32
-               C 1030,36 1046,76 1092,74
-               C 1140,72 1158,32 1208,36
-               C 1252,40 1268,74 1312,72
-               C 1358,70 1380,34 1440,46
-               L 1440,130 L 0,130 Z"
+            d="M0,58
+               C 24,58 40,22 78,22    C 116,22 130,58 156,58
+               C 182,58 196,34 228,34 C 260,34 272,58 300,58
+               C 330,58 342,10 388,10 C 434,10 446,58 476,58
+               C 502,58 514,30 546,30 C 578,30 590,58 618,58
+               C 648,58 660,16 704,16 C 748,16 760,58 790,58
+               C 816,58 828,36 858,36 C 888,36 900,58 928,58
+               C 958,58 970,13 1014,13 C 1058,13 1070,58 1100,58
+               C 1126,58 1138,28 1170,28 C 1202,28 1214,58 1242,58
+               C 1272,58 1284,18 1328,18 C 1372,18 1384,58 1412,58
+               L 1440,58 L 1440,96 L 0,96 Z"
           />
-          {/* Pingos que escorrem além da onda */}
-          <g fill="#5D4037">
-            <path d="M168,64 c 10,0 15,10 15,24 c 0,12 -5,20 -15,20 c -10,0 -15,-8 -15,-20 c 0,-14 5,-24 15,-24 Z" />
-            <path d="M404,68 c 12,0 18,14 18,32 c 0,14 -6,22 -18,22 c -12,0 -18,-8 -18,-22 c 0,-18 6,-32 18,-32 Z" />
-            <path d="M640,72 c 9,0 14,9 14,20 c 0,10 -5,16 -14,16 c -9,0 -14,-6 -14,-16 c 0,-11 5,-20 14,-20 Z" />
-            <path d="M872,74 c 11,0 17,12 17,28 c 0,13 -6,20 -17,20 c -11,0 -17,-7 -17,-20 c 0,-16 6,-28 17,-28 Z" />
-            <path d="M1092,72 c 9,0 14,10 14,22 c 0,11 -5,17 -14,17 c -9,0 -14,-6 -14,-17 c 0,-12 5,-22 14,-22 Z" />
-            <path d="M1312,70 c 12,0 18,13 18,30 c 0,13 -6,21 -18,21 c -12,0 -18,-8 -18,-21 c 0,-17 6,-30 18,-30 Z" />
-          </g>
         </svg>
       </div>
 
@@ -71,7 +70,7 @@ export function RodapeChocolate() {
         <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:py-12">
           {/* Marca */}
           <div className="lg:col-span-1">
-            <Logo variante="claro" tamanho="medio" />
+            <Logo variante="claro" tamanho="grande" comLink={false} />
             <p className="fonte-script mt-4 text-xl text-rosa-200">Sabor que adoça momentos</p>
             <div className="mt-4 flex gap-3">
               <IconeRedeSocial
@@ -134,7 +133,7 @@ export function RodapeChocolate() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <span aria-hidden="true">📱</span>
+                    <Icone nome="whatsapp" className="size-5 shrink-0" />
                     {formatarTelefoneVisual(whatsapp)}
                   </a>
                 </li>
@@ -146,13 +145,13 @@ export function RodapeChocolate() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span aria-hidden="true">📷</span>
+                  <Icone nome="instagram" className="size-5 shrink-0" />
                   @viamordoces
                 </a>
               </li>
               {config?.endereco && (
                 <li className="flex items-start gap-2 text-creme-100/85">
-                  <span aria-hidden="true">📍</span>
+                  <Icone nome="local" className="size-5 shrink-0" />
                   <span>{config.endereco}</span>
                 </li>
               )}

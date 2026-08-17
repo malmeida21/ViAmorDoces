@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { BotaoLink } from '@/components/ui/Botao';
+import { Icone } from '@/components/Icone';
 import { EstadoVazio } from '@/components/ui/Estados';
 import { useCarrinho } from '@/features/carrinho/useCarrinho';
 import { useAuth } from '@/features/auth/useAuth';
@@ -27,7 +28,7 @@ export default function Carrinho() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 sm:px-8">
         <EstadoVazio
-          icone="🛒"
+          icone="carrinho"
           titulo="Seu carrinho está vazio"
           descricao="Que tal dar uma olhadinha nos nossos doces? Tem coisa boa esperando por você."
           acao={{ rotulo: 'Ver produtos', para: '/produtos' }}
@@ -48,9 +49,16 @@ export default function Carrinho() {
     <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
       <h1 className="fonte-script mb-6 text-4xl text-chocolate-500 sm:text-5xl">Meu carrinho</h1>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      {/*
+        `minmax(0,1fr)` em vez de `1fr`: uma trilha `1fr` nunca encolhe abaixo do
+        min-content do conteúdo, e o `truncate` do nome do produto (white-space:
+        nowrap) tem min-content do tamanho do texto inteiro. Sem isso, a coluna
+        estoura a largura da tela no celular. O `min-w-0` nos filhos completa a
+        correção, permitindo que o texto realmente seja cortado com reticências.
+      */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Itens */}
-        <ul className="space-y-3">
+        <ul className="min-w-0 space-y-3">
           {itens.map((item) => {
             const imagem = imagemPrincipal(item.produto);
             const preco = precoEfetivo(item.produto);
@@ -63,7 +71,7 @@ export default function Carrinho() {
               >
                 <Link
                   to={`/produtos/${item.produto.slug}`}
-                  className="size-20 shrink-0 overflow-hidden rounded-doce bg-creme-200 sm:size-24"
+                  className="size-16 shrink-0 overflow-hidden rounded-doce bg-creme-200 xs:size-20 sm:size-24"
                 >
                   {imagem ? (
                     <img
@@ -73,11 +81,8 @@ export default function Carrinho() {
                       className="size-full object-cover"
                     />
                   ) : (
-                    <span
-                      className="flex size-full items-center justify-center text-3xl"
-                      aria-hidden="true"
-                    >
-                      🍰
+                    <span className="flex size-full items-center justify-center text-rosa-200">
+                      <Icone nome="cupcake" className="size-8" traco={1.3} />
                     </span>
                   )}
                 </Link>
@@ -131,7 +136,7 @@ export default function Carrinho() {
                     />
                   </label>
 
-                  <div className="mt-auto flex items-center justify-between gap-3">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <div className="flex items-center gap-1 rounded-full border-2 border-creme-300">
                       <BotaoQuantidade
                         rotulo={`Diminuir quantidade de ${item.produto.nome}`}
@@ -167,7 +172,7 @@ export default function Carrinho() {
                       </BotaoQuantidade>
                     </div>
 
-                    <span className="font-bold text-rosa-500">
+                    <span className="shrink-0 font-bold text-rosa-500">
                       {formatarPreco(preco * item.quantidade)}
                     </span>
                   </div>
@@ -178,7 +183,7 @@ export default function Carrinho() {
         </ul>
 
         {/* Resumo */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-doce-lg bg-white p-5 shadow-doce">
             <h2 className="mb-4 font-semibold text-chocolate-500">Resumo</h2>
 
@@ -219,8 +224,9 @@ export default function Carrinho() {
                 role="status"
                 className="mt-4 rounded-doce bg-creme-200 px-3 py-2 text-xs text-chocolate-500"
               >
+                <Icone nome="caminhao" className="mr-1 inline-block size-4 align-text-bottom" />
                 Faltam <strong>{formatarPreco(faltaFreteGratis)}</strong> para ganhar frete
-                grátis! 🚚
+                grátis!
               </p>
             )}
 

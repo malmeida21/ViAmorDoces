@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'robots.txt'],
+      includeAssets: ['favicon.ico', 'favicon-32.png', 'robots.txt'],
       manifest: {
         name: 'Vi amor doces',
         short_name: 'Vi amor doces',

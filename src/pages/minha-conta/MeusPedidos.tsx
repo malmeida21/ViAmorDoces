@@ -31,7 +31,7 @@ export default function MeusPedidos() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16">
         <EstadoVazio
-          icone="📦"
+          icone="pacote"
           titulo="Você ainda não fez pedidos"
           descricao="Quando fizer, eles aparecem aqui para você acompanhar tudo de pertinho."
           acao={{ rotulo: 'Ver produtos', para: '/produtos' }}

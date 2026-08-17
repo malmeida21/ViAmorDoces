@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Botao } from '@/components/ui/Botao';
+import { Icone, type NomeIcone } from '@/components/Icone';
 import { AreaTexto, Campo, Selecao } from '@/components/ui/Campo';
 import { EstadoVazio } from '@/components/ui/Estados';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCarrinho } from '@/features/carrinho/useCarrinho';
-import { useConfiguracoes } from '@/hooks/useConfiguracoes';
+import { useBuscaCep } from '@/hooks/useBuscaCep';
+import { useConfiguracoes, useRecompensas } from '@/hooks/useConfiguracoes';
 import { useSeo } from '@/hooks/useSeo';
-import { mensagemDeErro } from '@/lib/supabase';
+import { mensagemDeErro, supabase } from '@/lib/supabase';
 import {
   criarPedido,
   listarMeusEnderecos,
@@ -16,7 +18,7 @@ import {
   validarCupom,
 } from '@/services/pedidos';
 import { formatarPreco, formatarDataLonga } from '@/utils/formato';
-import { mascararCep, mascararTelefone } from '@/utils/documentos';
+import { cepValido, mascararCep, mascararTelefone } from '@/utils/documentos';
 import type { MetodoPagamento, PreferenciaNaEntrega, TipoEntrega } from '@/types/banco';
 
 const JANELAS = ['09:00 - 12:00', '12:00 - 15:00', '15:00 - 18:00', '18:00 - 20:00'];
@@ -28,6 +30,15 @@ export default function Checkout() {
   const { perfil } = useAuth();
   const { itens, subtotal, limpar } = useCarrinho();
   const { data: config } = useConfiguracoes();
+  const { data: recompensas = [] } = useRecompensas();
+  const { data: contaPontos } = useQuery({
+    queryKey: ['checkout-pontos'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('loyalty_accounts').select('saldo').maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const [etapa, setEtapa] = useState<Etapa>(1);
   const [tipoEntrega, setTipoEntrega] = useState<TipoEntrega>('OWN_DELIVERY');
@@ -38,6 +49,7 @@ export default function Checkout() {
   const [preferencia, setPreferencia] = useState<PreferenciaNaEntrega>('DINHEIRO');
   const [observacoes, setObservacoes] = useState('');
   const [cupom, setCupom] = useState('');
+  const [pontosResgatar, setPontosResgatar] = useState(0);
   const [cupomAplicado, setCupomAplicado] = useState<{ codigo: string; desconto: number } | null>(
     null,
   );
@@ -80,7 +92,11 @@ export default function Checkout() {
         ? 0
         : (config?.taxa_entrega_padrao ?? 0);
   const desconto = cupomAplicado?.desconto ?? 0;
-  const total = Math.max(valorSubtotal - desconto + taxa, 0);
+  const recompensaSelecionada = recompensas.find((recompensa) => recompensa.pontos === pontosResgatar);
+  const descontoPontos = recompensaSelecionada
+    ? Math.min(recompensaSelecionada.valor_desconto, Math.max(valorSubtotal - desconto, 0))
+    : 0;
+  const total = Math.max(valorSubtotal - desconto - descontoPontos + taxa, 0);
 
   // Produto que exige pagamento antecipado bloqueia "pagar na entrega".
   const exigeAntecipado = itens.some((i) => i.produto.exige_pagamento_antecipado);
@@ -89,7 +105,7 @@ export default function Checkout() {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 sm:px-8">
         <EstadoVazio
-          icone="🛒"
+          icone="carrinho"
           titulo="Seu carrinho está vazio"
           descricao="Escolha seus doces antes de finalizar o pedido."
           acao={{ rotulo: 'Ver produtos', para: '/produtos' }}
@@ -133,6 +149,7 @@ export default function Checkout() {
         janelaHorario: janela,
         enderecoId: tipoEntrega === 'PICKUP' ? null : enderecoId,
         cupomCodigo: cupomAplicado?.codigo ?? null,
+        pontosResgatar,
         observacoes: observacoes.trim() || null,
         preferenciaEntrega: metodo === 'ON_DELIVERY' ? preferencia : null,
       });
@@ -178,8 +195,8 @@ export default function Checkout() {
                   {mascararTelefone(perfil?.telefone ?? '')}
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-marrom-400">E-mail</dt>
+              <div className="flex min-w-0 justify-between gap-4">
+                <dt className="shrink-0 text-marrom-400">E-mail</dt>
                 <dd className="truncate text-right font-medium">{perfil?.email}</dd>
               </div>
             </dl>
@@ -208,7 +225,7 @@ export default function Checkout() {
               <OpcaoCartao
                 selecionado={tipoEntrega === 'OWN_DELIVERY'}
                 onClick={() => setTipoEntrega('OWN_DELIVERY')}
-                icone="🚚"
+                icone="caminhao"
                 titulo="Entrega"
                 descricao={
                   taxa > 0 ? `Taxa de ${formatarPreco(taxa)}` : 'Frete grátis para este pedido'
@@ -217,7 +234,7 @@ export default function Checkout() {
               <OpcaoCartao
                 selecionado={tipoEntrega === 'PICKUP'}
                 onClick={() => setTipoEntrega('PICKUP')}
-                icone="🏠"
+                icone="casa"
                 titulo="Retirada no local"
                 descricao="Sem taxa de entrega"
               />
@@ -369,7 +386,7 @@ export default function Checkout() {
                 <OpcaoCartao
                   selecionado={metodo === 'PIX_DIRECT'}
                   onClick={() => setMetodo('PIX_DIRECT')}
-                  icone="⚡"
+                  icone="pix"
                   titulo="PIX"
                   descricao="Você recebe o código para pagar logo após confirmar."
                   largo
@@ -380,7 +397,7 @@ export default function Checkout() {
                 <OpcaoCartao
                   selecionado={metodo === 'CARD_ONLINE'}
                   onClick={() => setMetodo('CARD_ONLINE')}
-                  icone="💳"
+                  icone="cartao"
                   titulo="Cartão online"
                   descricao="Pagamento seguro pelo Mercado Pago."
                   largo
@@ -391,7 +408,7 @@ export default function Checkout() {
                 <OpcaoCartao
                   selecionado={metodo === 'ON_DELIVERY'}
                   onClick={() => setMetodo('ON_DELIVERY')}
-                  icone="🤝"
+                  icone="maos"
                   titulo="Pagar na entrega"
                   descricao="Combine com a gente como prefere pagar."
                   largo
@@ -452,6 +469,48 @@ export default function Checkout() {
               )}
             </div>
 
+            <div className="mt-6 rounded-doce border border-creme-300 bg-creme-50 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-chocolate-500">Usar meus pontos</h3>
+                  <p className="text-xs text-marrom-400">Saldo disponível: {contaPontos?.saldo ?? 0} pontos</p>
+                </div>
+                {pontosResgatar > 0 && (
+                  <button type="button" className="text-xs font-semibold text-rosa-500" onClick={() => setPontosResgatar(0)}>
+                    Remover
+                  </button>
+                )}
+              </div>
+              {recompensas.length > 0 ? (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {recompensas.map((recompensa) => {
+                    const disponivel = (contaPontos?.saldo ?? 0) >= recompensa.pontos;
+                    const selecionada = pontosResgatar === recompensa.pontos;
+                    return (
+                      <button
+                        key={recompensa.id}
+                        type="button"
+                        disabled={!disponivel}
+                        onClick={() => setPontosResgatar(selecionada ? 0 : recompensa.pontos)}
+                        className={`rounded-doce border-2 p-3 text-left text-sm transition ${
+                          selecionada
+                            ? 'border-rosa-500 bg-rosa-50'
+                            : disponivel
+                              ? 'border-creme-300 bg-white hover:border-rosa-300'
+                              : 'cursor-not-allowed border-creme-200 bg-creme-100 opacity-60'
+                        }`}
+                      >
+                        <span className="block font-semibold text-chocolate-500">{recompensa.nome}</span>
+                        <span className="block text-xs text-marrom-400">{recompensa.pontos} pontos · {formatarPreco(recompensa.valor_desconto)} de desconto</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-marrom-400">Nenhum benefício de pontos está disponível no momento.</p>
+              )}
+            </div>
+
             {/* Resumo final */}
             <div className="mt-6 rounded-doce bg-creme-100 p-4">
               <h3 className="mb-3 font-semibold text-chocolate-500">Resumo do pedido</h3>
@@ -460,6 +519,9 @@ export default function Checkout() {
                 <Linha rotulo="Subtotal" valor={formatarPreco(valorSubtotal)} />
                 {desconto > 0 && (
                   <Linha rotulo="Desconto" valor={`- ${formatarPreco(desconto)}`} destaque />
+                )}
+                {descontoPontos > 0 && (
+                  <Linha rotulo="Desconto em pontos" valor={`- ${formatarPreco(descontoPontos)}`} destaque />
                 )}
                 <Linha
                   rotulo="Entrega"
@@ -540,7 +602,7 @@ function OpcaoCartao({
 }: {
   selecionado: boolean;
   onClick: () => void;
-  icone: string;
+  icone: NomeIcone;
   titulo: string;
   descricao: string;
   largo?: boolean;
@@ -558,9 +620,7 @@ function OpcaoCartao({
           : 'border-creme-300 hover:border-rosa-300',
       ].join(' ')}
     >
-      <span className="text-2xl" aria-hidden="true">
-        {icone}
-      </span>
+      <Icone nome={icone} className="size-8 shrink-0 text-rosa-500" />
       <span className="min-w-0">
         <span className="block font-semibold text-chocolate-500">{titulo}</span>
         <span className="block text-xs text-marrom-400">{descricao}</span>
@@ -608,9 +668,30 @@ function FormularioEndereco({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
 
+  // O endereço mostrado (rua, bairro, cidade, UF) é derivado do CEP: ao achar
+  // um CEP novo, ele SUBSTITUI o que estava nos campos — mesmo que a pessoa
+  // tivesse editado à mão. Só número, complemento e referência são do usuário
+  // e nunca são tocados aqui.
+  const estadoBuscaCep = useBuscaCep(form.cep, (endereco) => {
+    setErro('');
+    setForm((atual) => ({
+      ...atual,
+      logradouro: endereco.logradouro,
+      bairro: endereco.bairro,
+      cidade: endereco.cidade,
+      uf: endereco.uf,
+    }));
+  });
+
   async function salvar() {
     if (!perfil) return;
     setErro('');
+
+    if (!cepValido(form.cep)) {
+      setErro('Informe um CEP válido.');
+      return;
+    }
+
     setSalvando(true);
 
     try {
@@ -645,16 +726,29 @@ function FormularioEndereco({
         </p>
       )}
 
-      <Campo
-        rotulo="CEP"
-        obrigatorio
-        inputMode="numeric"
-        value={form.cep}
-        onChange={(e) => setForm({ ...form, cep: mascararCep(e.target.value) })}
-        placeholder="00000-000"
-      />
+      <div>
+        <Campo
+          rotulo="CEP"
+          obrigatorio
+          inputMode="numeric"
+          value={form.cep}
+          onChange={(e) => setForm({ ...form, cep: mascararCep(e.target.value) })}
+          placeholder="00000-000"
+        />
+        {estadoBuscaCep === 'buscando' && (
+          <p className="mt-1 text-xs text-marrom-400">Buscando endereço pelo CEP...</p>
+        )}
+        {estadoBuscaCep === 'encontrado' && (
+          <p className="mt-1 text-xs text-green-700">Endereço encontrado.</p>
+        )}
+        {estadoBuscaCep === 'nao_encontrado' && (
+          <p className="mt-1 text-xs text-red-600">
+            CEP não encontrado. Preencha o endereço manualmente.
+          </p>
+        )}
+      </div>
 
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Campo
           rotulo="Rua / Logradouro"
           obrigatorio
@@ -683,7 +777,7 @@ function FormularioEndereco({
         onChange={(e) => setForm({ ...form, bairro: e.target.value })}
       />
 
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Campo
           rotulo="Cidade"
           obrigatorio
